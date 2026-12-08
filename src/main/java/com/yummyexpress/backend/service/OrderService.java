@@ -73,4 +73,17 @@ public class OrderService {
         User user = getUserByEmail(userEmail);
         return orderRepository.findByUserOrderByCreatedAtDesc(user);
     }
+
+    public Order getOrderById(String userEmail, Long orderId) {
+        User user = getUserByEmail(userEmail);
+        return orderRepository.findByIdAndUser(orderId, user)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found with id: " + orderId));
+    }
+
+    @Transactional
+    public Order updateOrderStatus(String userEmail, Long orderId, OrderStatus status) {
+        Order order = getOrderById(userEmail, orderId);
+        order.setStatus(status);
+        return orderRepository.save(order);
+    }
 }

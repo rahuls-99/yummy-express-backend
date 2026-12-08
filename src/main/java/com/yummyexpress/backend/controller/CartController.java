@@ -27,12 +27,12 @@ public class CartController {
     }
 
     @GetMapping
-    public ResponseEntity> getCart(Authentication auth) {
+    public ResponseEntity<?> getCart(Authentication auth) {
         return ResponseEntity.ok(cartService.getCart(requireEmail(auth)));
     }
 
     @PostMapping
-    public ResponseEntity> addItem(
+    public ResponseEntity<?> addItem(
             Authentication auth,
             @Valid @RequestBody CartItemRequest request
     ) {
@@ -40,8 +40,21 @@ public class CartController {
                 .body(cartService.addOrUpdateItem(requireEmail(auth), request));
     }
 
+    @PatchMapping("/{cartItemId}")
+    public ResponseEntity<?> updateQuantity(
+            Authentication auth,
+            @PathVariable Long cartItemId,
+            @RequestBody Map<String, Integer> body
+    ) {
+        Integer quantity = body != null ? body.get("quantity") : null;
+        if (quantity == null) {
+            throw new IllegalArgumentException("quantity is required");
+        }
+        return ResponseEntity.ok(cartService.setItemQuantity(requireEmail(auth), cartItemId, quantity));
+    }
+
     @DeleteMapping("/{cartItemId}")
-    public ResponseEntity> removeItem(
+    public ResponseEntity<?> removeItem(
             Authentication auth,
             @PathVariable Long cartItemId
     ) {
@@ -50,7 +63,7 @@ public class CartController {
     }
 
     @DeleteMapping
-    public ResponseEntity> clearCart(Authentication auth) {
+    public ResponseEntity<?> clearCart(Authentication auth) {
         cartService.clearCart(requireEmail(auth));
         return ResponseEntity.ok(Map.of("message", "Cart cleared"));
     }

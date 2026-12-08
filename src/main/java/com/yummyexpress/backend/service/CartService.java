@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,10 +36,12 @@ public class CartService {
 
         BigDecimal totalAmount = BigDecimal.ZERO;
         int totalItems = 0;
+        var formattedItems = new ArrayList();
 
-        List> formattedItems = items.stream().map(item -> {
+        for (CartItem item : items) {
             BigDecimal lineTotal = item.getFoodItem().getPrice()
                     .multiply(BigDecimal.valueOf(item.getQuantity()));
+
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("cartItemId", item.getId());
             map.put("foodItemId", item.getFoodItem().getId());
@@ -47,14 +50,10 @@ public class CartService {
             map.put("price", item.getFoodItem().getPrice());
             map.put("quantity", item.getQuantity());
             map.put("lineTotal", lineTotal);
-            return map;
-        }).toList();
+            formattedItems.add(map);
 
-        for (CartItem item : items) {
             totalItems += item.getQuantity();
-            totalAmount = totalAmount.add(
-                    item.getFoodItem().getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
-            );
+            totalAmount = totalAmount.add(lineTotal);
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
@@ -86,6 +85,24 @@ public class CartService {
                         .build());
 
         cartItemRepository.save(cartItem);
+        return getCart(userEmail);
+    }
+
+    @Transactional
+    public Map<String, Object> setItemQuantity(String userEmail, Long cartItemId, int quantity) {
+        if (quantity < 1) {
+            throw new IllegalArgumentException("Quantity must be at least 1");
+        }
+        User user = getUserByEmail(userEmail);
+        CartItem item = cartItemRepository.findById(cartItemId)
+                .orElseThrow(() -> new IllegalArgumentException("Cart item not found with id: " + cartItemId));
+
+        if (!item.getUser().getId().equals(user.getId())) {
+            throw new IllegalArgumentException("Cart item does not belong to current user");
+        }
+
+        item.setQuantity(quantity);
+        cartItemRepository.save(item);
         return getCart(userEmail);
     }
 

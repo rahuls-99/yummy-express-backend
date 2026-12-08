@@ -8,10 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
-
     List<CartItem> findByUserOrderByIdAsc(User user);
-
     Optional<CartItem> findByUserAndFoodItemId(User user, Long foodItemId);
-
     void deleteByUser(User user);
 }

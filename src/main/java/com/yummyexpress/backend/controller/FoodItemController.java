@@ -30,35 +30,22 @@ public class FoodItemController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getItemById(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(foodItemService.getItemById(id));
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", ex.getMessage()));
-        }
+        return ResponseEntity.ok(foodItemService.getItemById(id));
     }
 
     @PostMapping
-    public ResponseEntity<FoodItem> createItem(@Valid @RequestBody FoodItemRequest request) {
-        FoodItem created = foodItemService.createItem(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    public ResponseEntity<?> createItem(@Valid @RequestBody FoodItemRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(foodItemService.createItem(request));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> updateItem(@PathVariable Long id, @Valid @RequestBody FoodItemRequest request) {
-        try {
-            return ResponseEntity.ok(foodItemService.updateItem(id, request));
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", ex.getMessage()));
-        }
+        return ResponseEntity.ok(foodItemService.updateItem(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteItem(@PathVariable Long id) {
-        try {
-            foodItemService.deleteItem(id);
-            return ResponseEntity.ok(Map.of("message", "Food item deleted successfully"));
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", ex.getMessage()));
-        }
+        foodItemService.deleteItem(id);
+        return ResponseEntity.ok(Map.of("message", "Food item deleted successfully"));
     }
 }
